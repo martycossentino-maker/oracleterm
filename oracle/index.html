@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>ORACLE // TERMINAL</title>
+<style>
+    body { background: #000; color: #33ff33; font-family: 'Courier New', monospace; padding: 20px; text-align: center; overflow: hidden; image-rendering: pixelated; }
+    .card { border: 4px solid #33ff33; padding: 30px; max-width: 800px; margin: auto; background: rgba(0, 10, 0, 0.95); transition: all 0.3s ease; }
+    .dying { filter: blur(10px) grayscale(50%) brightness(0.4) sepia(1); }
+    .glitch { animation: shake 0.1s infinite; border-color: #ff0000 !important; }
+    @keyframes shake { 0% { transform: translate(2px, 1px); } 50% { transform: translate(-2px, -1px); } }
+    #timer-display { font-size: 6rem; color: #33ff33; margin: 10px; }
+    .danger-timer { color: #ff0000 !important; animation: blink 0.5s infinite; }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } }
+    button { background: #8b0000; color: #fff; border: 2px solid #33ff33; padding: 15px; width: 100%; cursor: pointer; font-size: 1.2rem; text-transform: uppercase; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div id="main-card" class="card">
+    <div id="content-area">
+        <h1 style="color: #ff0000; font-size: 2rem; letter-spacing: 5px;">NON C'È SALVEZZA</h1>
+        <p id="main-text" style="font-size: 1rem; text-align: left; line-height: 1.6; border-bottom: 2px solid #33ff33; padding-bottom: 20px;">
+            Siamo nell'anno 2085. La chirurgia viene eseguita da robot autonomi guidati da un'Intelligenza Artificiale chiamata Oracle. Tu sei il Direttore Sanitario del reparto di Chirurgia d'Urgenza.<br><br>
+            L'A.I. Oracle elabora calcoli probabilistici incredibili, ma c'è un problema: il futuro non si può conoscere con certezza assoluta. L'A.I. mostra solo delle "finestre di probabilità".
+            Siamo nell'anno 2085. Hai 12 cicli per gestire le emergenze. Il destino del paziente è nelle tue mani.<br><br>
+
+        </p>
+        <div id="lives-display" style="margin: 10px 0; font-weight: bold;">CICLI VITA: 12</div>
+        <div id="options-area">
+            <button onclick="startTriage()">AVVIA TRIAGE</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let lives = 12;
+let timeLeft = 10;
+let timerInterval;
+let currentQuestionIndex = 0;
+let turnsPlayed = 0;
+
+const domande = [
+    "Il cuore sintetico ha perso pressione... inietti il refrigerante?", "Il chirurgo robotico trema... interrompi o forzi?", "Sensore rileva emorragia futura... operi subito o aspetti?",
+    "Memoria satura... cancelli i dati paziente o i tuoi?", "Un proiettile è nel tamburo... spari?", "Sistema richiede energia... spegni il riscaldamento del bunker?",
+    "Patogeno ignoto... bruci la ferita o tenti il lavaggio?", "Macchina impazzita... stacchi il cavo rosso o il verde?", "Paziente implora di smettere... rispondi sinteticamente?",
+    "Cenere nel filtro... chiudi i polmoni artificiali?", "Visione dal tuo passato... la ignori?", "Morfina finita... usi l'elettroshock?"
+];
+
+// Percorso relativo per la pubblicazione online
+const beatAudio = new Audio('audio/battito.mp3.m4a');
+beatAudio.loop = true;
+
+function startTriage() {
+    beatAudio.play().catch(e => console.log("Audio in attesa di interazione"));
+    
+    let domandaCorrente = domande[currentQuestionIndex];
+    
+    document.getElementById('content-area').innerHTML = `
+        <h1 style="font-size: 1.2rem; color: #ff0000;">TURNO ${turnsPlayed + 1} / 12</h1>
+        <div id="timer-display">10</div>
+        <p style="font-size: 1.2rem; margin: 20px 0;">${domandaCorrente}</p>
+        <button onclick="resolve(true)">SÌ... RISCHIA</button>
+        <button onclick="resolve(false)">NO... ATTENDI</button>
+    `;
+    startTimer();
+}
+
+function startTimer() {
+    timeLeft = 10;
+    const timerEl = document.getElementById('timer-display');
+    const card = document.getElementById('main-card');
+    
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.innerText = timeLeft;
+        if(timeLeft <= 5) { card.classList.add('dying', 'glitch'); }
+        if(timeLeft <= 0) { clearInterval(timerInterval); resolve(false); }
+    }, 1000);
+}
+
+function resolve(scelta) {
+    clearInterval(timerInterval);
+    document.getElementById('main-card').classList.remove('dying', 'glitch');
+    
+    turnsPlayed++;
+    currentQuestionIndex = (currentQuestionIndex + 1) % domande.length;
+    
+    let successo = (scelta && Math.random() > 0.4);
+    if (!scelta || !successo) lives--;
+    
+    if (turnsPlayed >= 12) {
+        beatAudio.pause();
+        let ora = new Date().toLocaleTimeString();
+        if (lives <= 0) {
+            document.getElementById('content-area').innerHTML = `
+                <h1>ORA DEL DECESSO: ${ora}</h1>
+                <p>Nessun ciclo vitale rimasto. Il sistema si chiude.</p>
+                <button onclick="location.reload()">RICARICA SISTEMA</button>
+            `;
+        } else {
+            document.getElementById('content-area').innerHTML = `
+                <h1>OTTIMO LAVORO DOTTORE</h1>
+                <p>Hai salvato ufficialmente una vita. Conclusione operazione: ${ora}</p>
+                <button onclick="location.reload()">RICARICA SISTEMA</button>
+            `;
+        }
+    } else {
+        document.getElementById('content-area').innerHTML = `
+            <h1>${successo ? "RIUSCITO." : "FALLIMENTO."}</h1>
+            <p>CICLI VITA RIMASTI: ${lives}</p>
+            <button onclick="startTriage()">PROSSIMO TURNO // AVANTI</button>
+        `;
+    }
+}
+</script>
+</body>
+</html>
